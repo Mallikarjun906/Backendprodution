@@ -1,12 +1,30 @@
-let productservices=require('../services/product.service')
-const getfinalproducts=async (req,res)=>{
-    let finalproducts= await productservices.getallproducts();
-    res.status(200).json(finalproducts)
+const Product = require('../models/product.model')
+
+exports.createProduct = async (req, res) => {
+  try {
+    const { title, price, image } = req.body
+    await Product.create({ title, price, image })
+    res.status(201).json({ msg: 'Product added successfully' })
+  } catch (err) {
+    res.status(500).json({ msg: err.message })
+  }
 }
 
-const storeallproducts=async (req,res)=>{
-  await productservices.createallproducts(req.body);
-  res.status(201).json({"msg":"products stored succesfully"})
+exports.getProducts = async (req, res) => {
+  try {
+    const products = await Product.find()
+    res.json({ products })
+  } catch (err) {
+    res.status(500).json({ msg: err.message })
+  }
 }
 
-module.exports={getfinalproducts,storeallproducts}
+exports.deleteProduct = async (req, res) => {
+  try {
+    const product = await Product.findByIdAndDelete(req.params.id)
+    if (!product) return res.status(404).json({ msg: 'Product not found' })
+    res.json({ msg: 'Product deleted successfully' })
+  } catch (err) {
+    res.status(500).json({ msg: err.message })
+  }
+}

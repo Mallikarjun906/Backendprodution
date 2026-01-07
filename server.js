@@ -1,33 +1,27 @@
-const express = require('express');
-const dotenv = require("dotenv");
-dotenv.config();
+require('dotenv').config()
+const mongoose = require('mongoose')
+const app = require('./app')
 
-const app = express();
-const statusRouter = require("./src/routes/serverstatus.route");
-const factRouter = require("./src/routes/fact.router");
-const productRoutes = require('./src/routes/products.route');
-let connection = require("./src/config/db.config");
-let registerUser = require('./src/controllers/register.controllers');
-let finalproducts = require('../repository/product.repo.js');
+const PORT = process.env.PORT || 3000
+const MONGOURL = process.env.MONGOURL
 
-app.use(express.json()); // enable JSON body parsing
-app.use("/", statusRouter);
-app.use("/api", factRouter);
-app.use('/v2', productRoutes);
+async function connectDB() {
+  if (!MONGOURL) {
+    console.error('MONGOURL not set. Set process.env.MONGOURL')
+    process.exit(1)
+  }
+  await mongoose.connect(MONGOURL)
+  console.log('DB connected')
+}
 
-const port = process.env.PORT || 3000;
-
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
-});
-
-let serverStatus = (req, res) => {
-  res.json({ msg: "server is running" });
-};
-
-module.exports = { app, serverStatus };
-
-const mongoose = require('mongoose');
+app.listen(PORT, async () => {
+  console.log(`Server running on port ${PORT}`)
+  try {
+    await connectDB()
+  } catch (err) {
+    console.error('DB connection failed:', err.message)
+  }
+})
 
 const productSchema = new mongoose.Schema({
   title: { type: String, required: true },

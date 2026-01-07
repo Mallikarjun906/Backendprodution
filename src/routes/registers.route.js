@@ -1,6 +1,7 @@
-let router = require('express').Router()
+const router = require('express').Router()
+const registerController = require('../controllers/register.controllers')
 
-let registerUser = require('../controllers/register.controllers');
+router.post('/register', registerController.registerUser)
+router.post('/login', registerController.loginUser)
 
-router.post('/register', registerUser);
 module.exports = router

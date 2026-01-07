@@ -1,6 +1,8 @@
-let router=require('express').Router()
-let productcontrolers=require('../controllers/product.controller')
-router.get('/products',productcontrolers.getfinalproducts)
-router.post('/products',productcontrolers.storeallproducts)
+const router = require('express').Router()
+const productController = require('../controllers/product.controller')
 
-module.exports=router
+router.get('/products', productController.getProducts)
+router.post('/products', productController.createProduct)
+router.delete('/products/:id', productController.deleteProduct)
+
+module.exports = router
